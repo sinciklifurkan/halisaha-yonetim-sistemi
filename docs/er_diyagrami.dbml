@@ -1,0 +1,162 @@
+
+Table roles {
+  role_id int [pk, increment]
+  role_name varchar(50) [not null, unique]
+}
+
+Table users {
+  user_id int [pk, increment]
+  role_id int [not null]
+  first_name varchar(50) [not null]
+  last_name varchar(50) [not null]
+  email varchar(100) [not null, unique]
+  password_hash varchar(255) [not null]
+  created_at timestamp
+}
+
+Table customers {
+  user_id int [pk]
+  phone varchar(20)
+}
+
+Table employees {
+  user_id int [pk]
+  salary decimal(10,2)
+  hire_date date
+}
+
+Table field_types {
+  field_type_id int [pk, increment]
+  type_name varchar(50) [not null, unique]
+}
+
+Table fields {
+  field_id int [pk, increment]
+  field_type_id int [not null]
+  field_name varchar(100) [not null]
+  capacity int
+  hourly_price decimal(10,2) [not null]
+  is_active boolean
+}
+
+Table time_slots {
+  time_slot_id int [pk, increment]
+  start_time time [not null]
+  end_time time [not null]
+}
+
+Table campaigns {
+  campaign_id int [pk, increment]
+  campaign_name varchar(100) [not null]
+  discount_rate decimal(5,2)
+  start_date date
+  end_date date
+}
+
+Table reservations {
+  reservation_id int [pk, increment]
+  customer_id int [not null]
+  field_id int [not null]
+  time_slot_id int [not null]
+  campaign_id int [ref: >? campaigns.campaign_id]
+  reservation_date date [not null]
+  status varchar(30) [not null]
+  total_amount decimal(10,2) [not null]
+}
+
+Table payment_methods {
+  payment_method_id int [pk, increment]
+  method_name varchar(50) [not null, unique]
+}
+
+Table payments {
+  payment_id int [pk, increment]
+  reservation_id int [not null]
+  payment_method_id int [not null]
+  amount decimal(10,2) [not null]
+  payment_date timestamp
+  status varchar(30)
+}
+
+Table teams {
+  team_id int [pk, increment]
+  captain_id int [not null]
+  league_id int [ref: >? leagues.league_id]
+  team_name varchar(100) [not null]
+}
+
+Table team_members {
+  team_member_id int [pk, increment]
+  team_id int [not null]
+  customer_id int [not null]
+  join_date date
+
+  indexes {
+    (team_id, customer_id) [unique]
+  }
+}
+
+Table leagues {
+  league_id int [pk, increment]
+  league_name varchar(100) [not null]
+  start_date date
+  end_date date
+}
+
+Table matches {
+  match_id int [pk, increment]
+  home_team_id int [not null]
+  away_team_id int [not null]
+  league_id int [ref: >? leagues.league_id]
+  field_id int [not null]
+  match_date timestamp [not null]
+  home_score int
+  away_score int
+}
+
+Table reviews {
+  review_id int [pk, increment]
+  reservation_id int [not null, unique]
+  rating int [not null]
+  comment text
+  review_date timestamp
+}
+
+Table maintenance_records {
+  maintenance_id int [pk, increment]
+  field_id int [not null]
+  maintenance_date date [not null]
+  description text
+  status varchar(30)
+}
+
+// KULLANICI VE KALITIM
+Ref: roles.role_id < users.role_id
+Ref: users.user_id - customers.user_id
+Ref: users.user_id - employees.user_id
+
+// SAHA ILISKILERI
+Ref: field_types.field_type_id < fields.field_type_id
+Ref: fields.field_id < reservations.field_id
+Ref: fields.field_id < maintenance_records.field_id
+
+// REZERVASYON ILISKILERI
+Ref: customers.user_id < reservations.customer_id
+Ref: time_slots.time_slot_id < reservations.time_slot_id
+
+// ODEME ILISKILERI
+Ref: reservations.reservation_id < payments.reservation_id
+Ref: payment_methods.payment_method_id < payments.payment_method_id
+
+// TAKIM ILISKILERI
+Ref: customers.user_id < teams.captain_id
+Ref: teams.team_id < team_members.team_id
+Ref: customers.user_id < team_members.customer_id
+
+// MAC ILISKILERI
+Ref: teams.team_id < matches.home_team_id
+Ref: teams.team_id < matches.away_team_id
+Ref: fields.field_id < matches.field_id
+
+// YORUM ILISKILERI
+Ref: reservations.reservation_id - reviews.reservation_id
