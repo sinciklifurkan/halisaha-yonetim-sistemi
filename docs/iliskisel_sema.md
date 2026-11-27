@@ -79,6 +79,7 @@ total_amount, created_at)
 - FK: field_id -> FIELDS(field_id)
 - FK: time_slot_id -> TIME_SLOTS(time_slot_id)
 - FK: campaign_id -> CAMPAIGNS(campaign_id)
+- Koşullu UQ: (field_id, reservation_date, time_slot_id), yalnızca status <> 'cancelled' olan kayıtlar için (uq_active_reservation).
 
 ## 10. PAYMENT_METHODS
 
@@ -109,6 +110,8 @@ TEAMS(team_id, captain_id, league_id, team_name)
 - PK: team_id
 - FK: captain_id -> CUSTOMERS(user_id)
 - FK: league_id -> LEAGUES(league_id)
+- Bileşik FK: (team_id, captain_id) -> TEAM_MEMBERS(team_id, customer_id)
+- Kısıt: fk_captain_membership, DEFERRABLE INITIALLY DEFERRED (varsayılan kontrol transaction sonunda).
 
 ## 14. TEAM_MEMBERS
 
@@ -173,8 +176,7 @@ yalnızca birine ait olmalıdır.
 - MATCHES.away_score
 - REVIEWS.comment
 
-Birincil anahtarlar ve yukarıda belirtilen isteğe bağlı
-alanlar dışındaki tüm sütunlar NOT NULL olarak tanımlanır.
+Yukarıdaki isteğe bağlı alanlar dışındaki tüm sütunlar NULL olamaz; PK alanları da NOT NULL niteliğine sahiptir.
 
 ## Ek Veri Bütünlüğü Kuralları
 
@@ -185,5 +187,6 @@ alanlar dışındaki tüm sütunlar NOT NULL olarak tanımlanır.
   bırakılmalıdır.
 - Tam ve ayrık kalıtım kuralları korunmalıdır.
 
-Bu kurallar PostgreSQL gerçekleştirme aşamasında uygun
-kısıtlar, indeksler ve tetikleyiciler ile uygulanacaktır.
+Bu kurallar PostgreSQL kaynak dosyalarında kısıtlar, indeksler ve tetikleyiciler ile uygulanmıştır. Tam ve ayrık kalıtım kontrolü users, customers ve employees üzerindeki ertelenebilir constraint triggerlar ile sağlanır.
+
+Güncel uygulama: 17 tablo, 4 bağımsız fonksiyon, 17 kullanıcı tanımlı trigger. Yetkilendirme ve gerçek ödeme/iade işlemleri backend kapsamındadır; eş zamanlı işlem testleri ayrıca yapılacaktır.
