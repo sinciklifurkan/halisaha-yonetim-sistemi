@@ -8,7 +8,7 @@
         <mxCell id="title" value="Halı Saha Yönetim Sistemi | Varlık Bağıntı Modeli" style="text;html=1;fontSize=27;fontStyle=1;align=left;fontColor=#18344a;" vertex="1" parent="1">
           <mxGeometry x="40" y="18" width="1800" height="45" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="17 tablo • Crow’s Foot • Üst / alt varlık modeli • Tasarım sürümü" style="text;html=1;fontSize=15;align=left;fontColor=#475569;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="17 tablo • Crow’s Foot • Üst / alt varlık modeli • PostgreSQL uygulama sürümü" style="text;html=1;fontSize=15;align=left;fontColor=#475569;" vertex="1" parent="1">
           <mxGeometry x="40" y="65" width="1800" height="25" as="geometry" />
         </mxCell>
         <mxCell id="roles" value="" style="rounded=0;html=1;fillColor=#ffffff;strokeColor=#9aafbd;strokeWidth=1.3;" vertex="1" parent="1">
@@ -644,8 +644,8 @@
         <mxCell id="isa_down1" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=none;strokeColor=#236a60;strokeWidth=1.8;exitX=1;exitY=0.5;entryX=0;entryY=0.45;" edge="1" parent="1" source="isa" target="customers">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="legend" value="&lt;b&gt;Gösterim:&lt;/b&gt; PK = birincil anahtar · FK = yabancı anahtar · NN = NOT NULL · UQ = UNIQUE&lt;br&gt;&lt;b&gt;Kalıtım:&lt;/b&gt; d = ayrık; çift çizgi = tam uzmanlaşma (önerilen iş kuralı). Alt tablolarda user_id ortak PK/FK.&lt;br&gt;Çapraz tablo kuralları ve kalıtımın zorunluluğu PostgreSQL aşamasında ayrıca uygulanıp test edilecektir." style="text;html=1;align=left;verticalAlign=top;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
-          <mxGeometry x="40" y="1440" width="1800" height="82" as="geometry" />
+        <mxCell id="legend" value="&lt;b&gt;Gösterim:&lt;/b&gt; PK = birincil anahtar · FK = yabancı anahtar · NN = NOT NULL · UQ = UNIQUE&lt;br&gt;Bileşik FK: teams(team_id, captain_id) → team_members(team_id, customer_id); DEFERRABLE INITIALLY DEFERRED.&lt;br&gt;Koşullu UNIQUE indeks: reservations(field_id, reservation_date, time_slot_id) WHERE status &lt;&gt; 'cancelled'.&lt;br&gt;Kalıtım: d = ayrık; çift çizgi = tam uzmanlaşma. Alt tablolarda user_id ortak PK/FK.&lt;br&gt;Uygulama: 4 bağımsız fonksiyon, 17 trigger. PostgreSQL özel kısıtları için SQL kaynaklarına bakınız." style="text;html=1;align=left;verticalAlign=top;fontSize=15;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1430" width="1800" height="105" as="geometry" />
         </mxCell>
         <mxCell id="unique_note" value="&lt;b&gt;Birleşik UNIQUE:&lt;/b&gt; time_slots(start_time, end_time) · team_members(team_id, customer_id)" style="text;html=1;align=left;fontSize=14;fontColor=#334155;" vertex="1" parent="1">
           <mxGeometry x="40" y="1400" width="1800" height="30" as="geometry" />

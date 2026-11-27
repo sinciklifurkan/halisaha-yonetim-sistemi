@@ -191,3 +191,11 @@ Ref: reservations.reservation_id - matches.reservation_id
 
 // YORUM ILISKILERI
 Ref: reservations.reservation_id - reviews.reservation_id
+
+// Kaptan kendi takiminin uyesi olmalidir. SQL: DEFERRABLE INITIALLY DEFERRED.
+Ref fk_captain_membership: teams.(team_id, captain_id) > team_members.(team_id, customer_id)
+
+// PostgreSQL kosullu benzersiz indeks (DBML tarafinda kosul uygulanmaz):
+// CREATE UNIQUE INDEX uq_active_reservation ON reservations (field_id, reservation_date, time_slot_id) WHERE status <> 'cancelled';
+// Tam ve ayrik kalitim: ortak PK/FK + ertelenebilir constraint trigger.
+// SQL kaynaklari: database/01_schema.sql ve database/03_triggers.sql.
