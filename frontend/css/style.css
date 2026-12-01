@@ -1,0 +1,2055 @@
+/* =====================================
+
+   GREENFIELD - PREMIUM LOGIN DESIGN
+
+===================================== */
+
+* {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+:root {
+
+    --green-dark: #101713;
+
+    --green-main: #174b30;
+
+    --green-card: #18231c;
+
+    --green-input: #202e25;
+
+    --green-button: #1d7544;
+
+    --gold: #d6b66c;
+
+    --white: #ffffff;
+
+    --muted: #9ba99f;
+
+}
+
+body {
+
+    font-family: Arial, sans-serif;
+
+    background: var(--green-dark);
+
+    min-height: 100vh;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 30px;
+
+    color: var(--white);
+
+}
+
+/* ANA KAPSAYICI */
+
+.login-container {
+
+    width: 100%;
+
+    max-width: 1200px;
+
+    min-height: 680px;
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    background: var(--green-card);
+
+    border: 1px solid #34473a;
+
+    border-radius: 22px;
+
+    overflow: hidden;
+
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+
+}
+
+/* SOL TARAF */
+
+.welcome-section {
+
+    padding: 55px;
+
+    background: linear-gradient(
+
+        145deg,
+
+        #174b30,
+
+        #0d2419
+
+    );
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: space-between;
+
+    position: relative;
+
+    overflow: hidden;
+
+}
+
+.welcome-section::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 450px;
+
+    height: 450px;
+
+    border: 1px solid rgba(214, 182, 108, 0.12);
+
+    border-radius: 50%;
+
+    right: -220px;
+
+    bottom: -200px;
+
+    pointer-events: none;
+
+}
+
+/* LOGO */
+
+.logo {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+.logo span {
+
+    background: var(--gold);
+
+    color: #102016;
+
+    width: 76px;
+
+    height: 76px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 17px;
+
+    font-size: 25px;
+
+    font-weight: bold;
+
+}
+
+.logo h2 {
+
+    font-size: 25px;
+
+    letter-spacing: 5px;
+
+    font-weight: 800;
+
+}
+
+/* SOL Ä°Ã‡ERÄ°K */
+
+.welcome-content {
+
+    position: relative;
+
+    z-index: 1;
+
+    margin: 35px 0;
+
+}
+
+.small-title {
+
+    color: var(--gold);
+
+    font-size: 12px;
+
+    letter-spacing: 3px;
+
+    line-height: 1.6;
+
+    margin-bottom: 28px;
+
+}
+
+.welcome-content h1 {
+
+    font-size: clamp(46px, 5vw, 66px);
+
+    line-height: 1.08;
+
+    font-weight: 800;
+
+    margin-bottom: 28px;
+
+}
+
+.welcome-content h1 span {
+
+    color: var(--gold);
+
+}
+
+.description {
+
+    color: #c2d0c5;
+
+    line-height: 1.8;
+
+    max-width: 380px;
+
+    font-size: 16px;
+
+}
+
+.footer-text {
+
+    color: #91aa98;
+
+    font-size: 11px;
+
+    letter-spacing: 2.5px;
+
+    line-height: 1.6;
+
+    position: relative;
+
+    z-index: 1;
+
+}
+
+/* SAÄ TARAF */
+
+.form-section {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 55px;
+
+    background: var(--green-card);
+
+}
+
+.form-content {
+
+    width: 100%;
+
+    max-width: 420px;
+
+    transform: translateY(-10px);
+
+}
+
+.welcome-label {
+
+    color: var(--gold);
+
+    font-size: 12px;
+
+    letter-spacing: 3px;
+
+    margin-bottom: 20px;
+
+}
+
+.form-content h2 {
+
+    font-size: 36px;
+
+    font-weight: 750;
+
+    margin-bottom: 14px;
+
+}
+
+.form-description {
+
+    color: var(--muted);
+
+    font-size: 15px;
+
+    line-height: 1.7;
+
+    margin-bottom: 42px;
+
+}
+
+/* FORM */
+
+form {
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+label {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    color: #dce5dd;
+
+    margin-bottom: 12px;
+
+}
+
+input {
+
+    width: 100%;
+
+    padding: 18px;
+
+    background: var(--green-input);
+
+    border: 1px solid #3b5141;
+
+    border-radius: 11px;
+
+    color: white;
+
+    font-size: 15px;
+
+    margin-bottom: 28px;
+
+    outline: none;
+
+    transition:
+
+        border-color 0.3s ease,
+
+        box-shadow 0.3s ease,
+
+background 0.3s ease;
+
+}
+
+input:focus {
+
+    border-color: var(--gold);
+
+    background: #24372b;
+
+    box-shadow:
+
+        0 0 0 3px rgba(214, 182, 108, 0.10),
+
+        0 0 18px rgba(214, 182, 108, 0.08);
+
+}
+
+input::placeholder {
+
+    color: #829087;
+
+}
+
+/* OTOMATÄ°K DOLDURMA */
+
+input:-webkit-autofill,
+
+input:-webkit-autofill:hover,
+
+input:-webkit-autofill:focus {
+
+    -webkit-text-fill-color: white;
+
+    transition: background-color 5000s ease-in-out 0s;
+
+}
+
+/* GÄ°RÄ°Å BUTONU */
+
+button {
+
+    width: 100%;
+
+    padding: 19px;
+
+    margin-top: 10px;
+
+    background: var(--green-button);
+
+    color: white;
+
+    border: 1px solid transparent;
+
+    border-radius: 11px;
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+
+background 0.3s ease,
+
+        transform 0.3s ease,
+
+        box-shadow 0.3s ease;
+
+}
+
+button:hover {
+
+    background: #268b53;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 8px 25px rgba(29, 117, 68, 0.25);
+
+}
+
+button:active {
+
+    transform: translateY(0);
+
+}
+
+/* GÃœVENLÄ°K YAZISI */
+
+.security-text {
+
+    text-align: center;
+
+    color: #829087;
+
+    font-size: 13px;
+
+    margin-top: 38px;
+
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .login-container {
+
+        grid-template-columns: 1fr 1fr;
+
+    }
+
+    .welcome-section,
+
+    .form-section {
+
+        padding: 35px;
+
+    }
+
+    .logo h2 {
+
+        font-size: 20px;
+
+        letter-spacing: 3px;
+
+    }
+
+    .welcome-content h1 {
+
+        font-size: 45px;
+
+    }
+
+    .form-content h2 {
+
+        font-size: 29px;
+
+    }
+
+}
+
+/* TELEFON */
+
+@media (max-width: 650px) {
+
+    body {
+
+        padding: 15px;
+
+    }
+
+    .login-container {
+
+        grid-template-columns: 1fr;
+
+        min-height: auto;
+
+    }
+
+    .welcome-section {
+
+        padding: 35px;
+
+        min-height: 380px;
+
+    }
+
+    .logo span {
+
+        width: 60px;
+
+        height: 60px;
+
+    }
+
+    .logo h2 {
+
+        font-size: 19px;
+
+    }
+
+    .welcome-content h1 {
+
+        font-size: 42px;
+
+    }
+
+    .description {
+
+        font-size: 14px;
+
+    }
+
+    .form-section {
+
+        padding: 40px 30px;
+
+    }
+
+    .form-content {
+
+        transform: none;
+
+    }
+
+    .form-content h2 {
+
+        font-size: 28px;
+
+    }
+
+}
+
+/* KÃœÃ‡ÃœK TELEFONLAR */
+
+@media (max-width: 380px) {
+
+    .welcome-section {
+
+        padding: 25px;
+
+    }
+
+    .form-section {
+
+        padding: 30px 22px;
+
+    }
+
+    .welcome-content h1 {
+
+        font-size: 36px;
+
+    }
+
+}
+
+/* HAREKET AZALTMA TERCÄ°HÄ° */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+
+    *::before,
+
+    *::after {
+
+        transition-duration: 0.01ms !important;
+
+        animation-duration: 0.01ms !important;
+
+    }
+
+}
+
+/* =================================
+
+   GREENFIELD - VIP DESIGN UPDATE
+
+===================================== */
+
+/* DAHA KÃœÃ‡ÃœK VE ÅIK LOGO */
+
+.logo span {
+
+    width: 76px;
+
+    height: 76px;
+
+    padding: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 27px;
+
+    border-radius: 17px;
+
+    background: linear-gradient(
+
+        135deg,
+
+        #f8e5a5,
+
+        #d9b45e 45%,
+
+        #f5d98c
+
+    );
+
+    color: #102016;
+
+    box-shadow: 0 5px 22px rgba(218, 180, 94, 0.18);
+
+}
+
+.logo {
+
+    gap: 18px;
+
+}
+
+/* DAHA PARLAK GOLD RENK */
+
+:root {
+
+    --gold: #edc66e;
+
+    --gold-light: #ffe7a3;
+
+    --gold-dark: #b98c38;
+
+}
+
+.small-title,
+
+.welcome-label {
+
+    color: var(--gold);
+
+    text-shadow: 0 0 12px rgba(237, 198, 110, 0.18);
+
+    margin-bottom: 14px;
+
+}
+
+.welcome-content h1 span {
+
+    background: linear-gradient(
+
+        110deg,
+
+        #d6ad53,
+
+        #ffe5a0,
+
+        #c99a43,
+
+        #f4d78e
+
+    );
+
+    -webkit-background-clip: text;
+
+    background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+
+}
+
+/* SOL TARAF BAÅLIK BOÅLUÄU */
+
+.welcome-content h1 {
+
+    margin-top: 0;
+
+    margin-bottom: 20px;
+
+}
+
+/* ALTIN VURGULAR */
+
+input:focus {
+
+    border-color: var(--gold);
+
+    box-shadow: 0 0 0 3px rgba(237, 198, 110, 0.12);
+
+}
+
+/* LOGO YAZISI */
+
+.logo h2 {
+
+    color: #ffffff;
+
+    letter-spacing: 4px;
+
+    font-size: 21px;
+
+}
+
+/* MOBÄ°L UYUMLULUK */
+
+@media (max-width: 750px) {
+
+    .logo span {
+
+        width: 62px;
+
+        height: 62px;
+
+        font-size: 23px;
+
+    }
+
+    .logo h2 {
+
+        font-size: 18px;
+
+    }
+
+}
+
+/* GREENFIELD DASHBOARD */
+
+.dashboard-container {
+
+    min-height: 100vh;
+
+    display: flex;
+
+    background: #101713;
+
+    color: white;
+
+}
+
+.sidebar {
+
+    width: 260px;
+
+    min-height: 100vh;
+
+    padding: 35px 25px;
+
+    background: #14251b;
+
+    border-right: 1px solid #34473a;
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+.sidebar .logo {
+
+    margin-bottom: 55px;
+
+}
+
+.sidebar .logo span {
+
+    width: 55px;
+
+    height: 55px;
+
+    font-size: 21px;
+
+}
+
+.sidebar .logo h2 {
+
+    font-size: 16px;
+
+    letter-spacing: 2px;
+
+}
+
+.sidebar nav {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+}
+
+.sidebar nav a,
+
+.sidebar-bottom a {
+
+    color: #aebdb2;
+
+    text-decoration: none;
+
+    padding: 14px;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+
+    transition: 0.3s;
+
+}
+
+.sidebar nav a:hover,
+
+.sidebar nav a.active {
+
+    background: #1d7544;
+
+    color: white;
+
+}
+
+.sidebar-bottom {
+
+    margin-top: auto;
+
+}
+
+.sidebar-bottom a {
+
+    display: block;
+
+    color: #edc66e;
+
+}
+
+.dashboard-main {
+
+    flex: 1;
+
+    padding: 45px;
+
+    min-width: 0;
+
+}
+
+.dashboard-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 35px;
+
+}
+
+.dashboard-header p {
+
+    color: #edc66e;
+
+    font-size: 11px;
+
+    letter-spacing: 3px;
+
+    margin-bottom: 12px;
+
+}
+
+.dashboard-header h1 {
+
+    font-size: 32px;
+
+}
+
+.admin-info {
+
+    color: #c2d0c5;
+
+    background: #202e25;
+
+    border: 1px solid #3b5141;
+
+    border-radius: 10px;
+
+    padding: 14px 20px;
+
+    font-size: 13px;
+
+}
+
+.welcome-card {
+
+    padding: 30px;
+
+    border: 1px solid #46634d;
+
+    border-radius: 15px;
+
+    background: linear-gradient(120deg, #174b30, #10291c);
+
+    margin-bottom: 30px;
+
+}
+
+.welcome-card h2 {
+
+    font-size: 23px;
+
+    margin-bottom: 10px;
+
+}
+
+.welcome-card p {
+
+    color: #c2d0c5;
+
+    font-size: 14px;
+
+}
+
+.stats-container {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 20px;
+
+    margin-bottom: 30px;
+
+}
+
+.stat-card {
+
+    padding: 25px;
+
+    background: #18231c;
+
+    border: 1px solid #34473a;
+
+    border-radius: 13px;
+
+}
+
+.stat-card p {
+
+    color: #9ba99f;
+
+    font-size: 13px;
+
+    margin-bottom: 20px;
+
+}
+
+.stat-card h2 {
+
+    color: #edc66e;
+
+    font-size: 28px;
+
+}
+
+.reservations-section {
+
+    padding: 30px;
+
+    background: #18231c;
+
+    border: 1px solid #34473a;
+
+    border-radius: 13px;
+
+}
+
+.reservations-section h2 {
+
+    font-size: 20px;
+
+    margin-bottom: 18px;
+
+}
+
+.reservations-section p {
+
+    color: #9ba99f;
+
+    font-size: 14px;
+
+}
+
+@media (max-width: 900px) {
+
+    .stats-container {
+
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+    .dashboard-main {
+
+        padding: 25px;
+
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .sidebar {
+
+        width: 75px;
+
+        padding: 20px 10px;
+
+    }
+
+    .sidebar .logo h2,
+
+    .sidebar nav a,
+
+    .sidebar-bottom a {
+
+        font-size: 0;
+
+    }
+
+    .sidebar nav a {
+
+        padding: 15px 5px;
+
+    }
+
+    .dashboard-header {
+
+        align-items: flex-start;
+
+        gap: 15px;
+
+        flex-direction: column;
+
+    }
+
+    .stats-container {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+/* RESERVATION PAGE */
+
+.reservation-heading {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 20px;
+
+    margin-bottom: 25px;
+
+}
+
+.reservation-heading h2 {
+
+    font-size: 21px;
+
+    margin-bottom: 10px;
+
+}
+
+.reservation-heading p {
+
+    color: #9ba99f;
+
+    font-size: 14px;
+
+}
+
+.reservation-heading button {
+
+    width: auto;
+
+    padding: 14px 20px;
+
+    margin: 0;
+
+    background: #1d7544;
+
+    white-space: nowrap;
+
+}
+
+.reservation-filters {
+
+    display: flex;
+
+    gap: 15px;
+
+    margin-bottom: 25px;
+
+}
+
+.reservation-filters input,
+
+.reservation-filters select {
+
+    width: auto;
+
+    min-width: 190px;
+
+    padding: 13px;
+
+    margin: 0;
+
+    background: #202e25;
+
+    border: 1px solid #3b5141;
+
+    border-radius: 9px;
+
+    color: white;
+
+}
+
+.table-wrapper {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+}
+
+.reservation-table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    text-align: left;
+
+    white-space: nowrap;
+
+}
+
+.reservation-table th {
+
+    color: #edc66e;
+
+    font-size: 12px;
+
+    letter-spacing: 1px;
+
+    padding: 18px 15px;
+
+    border-bottom: 1px solid #3b5141;
+
+}
+
+.reservation-table td {
+
+    color: #c2d0c5;
+
+    font-size: 13px;
+
+    padding: 20px 15px;
+
+    border-bottom: 1px solid #293a2f;
+
+}
+
+.reservation-table tbody tr:hover {
+
+    background: #202e25;
+
+}
+
+@media (max-width: 650px) {
+
+    .reservation-heading {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+    .reservation-filters {
+
+        flex-direction: column;
+
+    }
+
+    .reservation-filters input,
+
+    .reservation-filters select {
+
+        width: 100%;
+
+    }
+
+}
+
+/* NEW RESERVATION MODAL */
+
+.reservation-modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 1000;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.75);
+
+    backdrop-filter: blur(6px);
+
+}
+
+.reservation-modal.active {
+
+    display: flex;
+
+}
+
+.reservation-modal-content {
+
+    position: relative;
+
+    width: 100%;
+
+    max-width: 500px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 38px;
+
+    background: #18231c;
+
+    border: 1px solid #526b50;
+
+    border-radius: 18px;
+
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+
+}
+
+.reservation-modal-content h2 {
+
+    color: white;
+
+    font-size: 26px;
+
+    margin-bottom: 10px;
+
+}
+
+.reservation-modal-content > p {
+
+    color: #9ba99f;
+
+    font-size: 14px;
+
+    margin-bottom: 28px;
+
+}
+
+.reservation-modal-content .close-modal {
+
+    position: absolute;
+
+    top: 15px;
+
+    right: 18px;
+
+    width: 35px;
+
+    height: 35px;
+
+    padding: 0;
+
+    margin: 0;
+
+    background: transparent;
+
+    color: #edc66e;
+
+    font-size: 28px;
+
+}
+
+#new-reservation-form {
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+#new-reservation-form label {
+
+    color: #dce5dd;
+
+    font-size: 13px;
+
+    margin-bottom: 9px;
+
+}
+
+#new-reservation-form input,
+
+#new-reservation-form select {
+
+    width: 100%;
+
+    padding: 14px;
+
+    margin-bottom: 20px;
+
+    background: #202e25;
+
+    color: white;
+
+    border: 1px solid #3b5141;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+
+}
+
+#new-reservation-form input:focus,
+
+#new-reservation-form select:focus {
+
+    outline: none;
+
+    border-color: #edc66e;
+
+}
+
+#new-reservation-form button {
+
+    width: 100%;
+
+    padding: 16px;
+
+    margin-top: 8px;
+
+    background: #1d7544;
+
+    color: white;
+
+    border: none;
+
+    border-radius: 9px;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+#new-reservation-form button:hover {
+
+    background: #268b53;
+
+}
+
+@media (max-width: 550px) {
+
+    .reservation-modal-content {
+
+        padding: 30px 22px;
+
+    }
+
+}
+
+/* MODAL FIX - TEK PANEL VE DÃœZGÃœN FORM */
+
+.reservation-modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 10000;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(0, 0, 0, 0.78);
+
+    backdrop-filter: blur(6px);
+
+}
+
+.reservation-modal.active {
+
+    display: flex;
+
+}
+
+.reservation-modal .reservation-modal-content {
+
+    display: block;
+
+    position: relative;
+
+    width: min(100%, 500px);
+
+    max-height: calc(100vh - 48px);
+
+    overflow-y: auto;
+
+    padding: 38px;
+
+    margin: 0;
+
+    box-sizing: border-box;
+
+    background: #18231c;
+
+    color: #ffffff;
+
+    border: 1px solid #526b50;
+
+    border-radius: 18px;
+
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+
+}
+
+.reservation-modal .reservation-modal-content h2 {
+
+    margin: 0 45px 10px 0;
+
+    color: #ffffff;
+
+    font-size: 26px;
+
+}
+
+.reservation-modal .reservation-modal-content > p {
+
+    margin: 0 0 28px;
+
+    color: #9ba99f;
+
+    font-size: 14px;
+
+}
+
+.reservation-modal .close-modal {
+
+    position: absolute;
+
+    top: 15px;
+
+    right: 18px;
+
+    width: 35px;
+
+    height: 35px;
+
+    padding: 0;
+
+    margin: 0;
+
+    background: transparent;
+
+    color: #edc66e;
+
+    border: 0;
+
+    box-shadow: none;
+
+    font-size: 28px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+}
+
+.reservation-modal #new-reservation-form {
+
+    display: flex;
+
+    flex-direction: column;
+
+    width: 100%;
+
+    padding: 0;
+
+    margin: 0;
+
+    background: transparent;
+
+    border: 0;
+
+    border-radius: 0;
+
+    box-shadow: none;
+
+}
+
+.reservation-modal #new-reservation-form label {
+
+    display: block;
+
+    margin: 0 0 9px;
+
+    color: #dce5dd;
+
+    font-size: 13px;
+
+}
+
+.reservation-modal #new-reservation-form input,
+
+.reservation-modal #new-reservation-form select {
+
+    display: block;
+
+    width: 100%;
+
+    min-height: 48px;
+
+    box-sizing: border-box;
+
+    padding: 14px;
+
+    margin: 0 0 20px;
+
+    background: #202e25;
+
+    color: #ffffff;
+
+    border: 1px solid #3b5141;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+
+}
+
+.reservation-modal #new-reservation-form input:focus,
+
+.reservation-modal #new-reservation-form select:focus {
+
+    outline: none;
+
+    border-color: #edc66e;
+
+}
+
+.reservation-modal #new-reservation-form button[type="submit"] {
+
+    display: block;
+
+    width: 100%;
+
+    padding: 16px;
+
+    margin: 8px 0 0;
+
+    background: #1d7544;
+
+    color: #ffffff;
+
+    border: 0;
+
+    border-radius: 9px;
+
+    box-shadow: none;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+.reservation-modal #new-reservation-form button[type="submit"]:hover {
+
+    background: #268b53;
+
+}
+
+@media (max-width: 550px) {
+
+    .reservation-modal {
+
+        padding: 14px;
+
+    }
+
+    .reservation-modal .reservation-modal-content {
+
+        padding: 30px 22px;
+
+        max-height: calc(100vh - 28px);
+
+    }
+
+}
+
+/* REZERVASYON DETAY MODALI */
+
+.detail-modal-content {
+
+    max-width: 600px;
+
+    padding: 38px;
+
+}
+
+.detail-modal-content h2 {
+
+    color: #f2c66d;
+
+    font-size: 30px;
+
+    margin-bottom: 10px;
+
+}
+
+.detail-modal-content > p {
+
+    color: #a8b5aa;
+
+    margin-bottom: 28px;
+
+}
+
+.detail-modal-content .close-modal {
+
+    color: #f2c66d;
+
+}
+
+#detail-info {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 15px;
+
+}
+
+.detail-info-card {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 20px;
+
+    background: #213329;
+
+    border: 1px solid #405b47;
+
+    border-radius: 12px;
+
+}
+
+.detail-info-card strong {
+
+    color: #f2c66d;
+
+    font-size: 14px;
+
+}
+
+.detail-info-card span {
+
+    color: #f1f4ef;
+
+    font-size: 17px;
+
+    font-weight: 600;
+
+}
+
+@media (max-width: 550px) {
+
+    #detail-info {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+/* REZERVASYON DÃœZENLEME FORMU */
+
+#edit-reservation-form {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    width: 100%;
+
+}
+
+#edit-reservation-form label {
+
+    color: #f2c66d;
+
+    font-size: 14px;
+
+    margin-bottom: 2px;
+
+}
+
+#edit-reservation-form input,
+
+#edit-reservation-form select {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 13px;
+
+    margin-bottom: 12px;
+
+    background: #213329;
+
+    color: #f1f4ef;
+
+    border: 1px solid #526b50;
+
+    border-radius: 8px;
+
+}
+
+#edit-reservation-form button {
+
+    width: 100%;
+
+    padding: 14px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    background: #d5ad63;
+
+    color: #18231c;
+
+    font-weight: 700;
+
+}
+
+#edit-reservation-form button:last-child {
+
+    background: transparent;
+
+    color: #f1f4ef;
+
+    border: 1px solid #526b50;
+
+}
+
+.edit-reservation-button {
+
+    margin-top: 20px;
+
+    background: #d5ad63;
+
+    color: #18231c;
+
+    padding: 14px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+}
+
+/* REZERVASYON MODALLARI - SON DUZENLEME */
+.reservation-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(6px);
+}
+
+.reservation-modal.active {
+    display: flex;
+}
+
+.reservation-modal .reservation-modal-content {
+    display: block;
+    position: relative;
+    width: min(100%, 600px);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 34px;
+    background: #18231c;
+    color: #fff;
+    border: 1px solid #526b50;
+    border-radius: 18px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, .5);
+}
+
+.reservation-modal .reservation-modal-content h2 {
+    margin: 0 45px 10px 0;
+    color: #fff;
+    font-size: 26px;
+}
+
+.reservation-modal .reservation-modal-content > p {
+    margin: 0 0 25px;
+    color: #9ba99f;
+    font-size: 14px;
+}
+
+.reservation-modal .close-modal {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--gold);
+    box-shadow: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#new-reservation-form,
+#edit-reservation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+#new-reservation-form label,
+#edit-reservation-form label {
+    display: block;
+    margin: 0 0 8px;
+    color: #dce5dd;
+    font-size: 13px;
+}
+
+#new-reservation-form input,
+#new-reservation-form select,
+#edit-reservation-form input,
+#edit-reservation-form select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    margin: 0 0 17px;
+    padding: 12px 14px;
+    background: #202e25;
+    color: #fff;
+    border: 1px solid #3b5141;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+#new-reservation-form input:focus,
+#new-reservation-form select:focus,
+#edit-reservation-form input:focus,
+#edit-reservation-form select:focus {
+    outline: none;
+    border-color: var(--gold);
+}
+
+#new-reservation-form button[type="submit"],
+#edit-reservation-form button[type="submit"] {
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--green-button);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#edit-reservation-form button[type="button"] {
+    width: 100%;
+    margin: 10px 0 0;
+    padding: 13px;
+    border: 1px solid #526b50;
+    border-radius: 9px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+#detail-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.detail-info-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding: 18px;
+    background: #213329;
+    border: 1px solid #405b47;
+    border-radius: 12px;
+}
+
+.detail-info-card strong {
+    color: var(--gold);
+    font-size: 14px;
+}
+
+.detail-info-card span {
+    color: #f1f4ef;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.edit-reservation-button {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--gold);
+    color: #18231c;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 550px) {
+    .reservation-modal {
+        padding: 12px;
+    }
+
+    .reservation-modal .reservation-modal-content {
+        max-height: calc(100vh - 24px);
+        padding: 28px 20px;
+    }
+
+    #detail-info {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Teslim notları ve pasif menü bağlantıları */
+.demo-note {
+    margin-top: 8px;
+    color: #8b927f;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.sidebar nav a[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
