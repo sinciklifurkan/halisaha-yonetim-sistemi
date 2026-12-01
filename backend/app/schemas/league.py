@@ -15,3 +15,9 @@ class LeagueCreate(BaseModel):
     league_name: str = Field(min_length=1, max_length=100)
     start_date: date
     end_date: date
+
+
+class LeagueUpdate(BaseModel):
+    league_name: str | None = Field(default=None, min_length=1, max_length=100)
+    start_date: date | None = None
+    end_date: date | None = None

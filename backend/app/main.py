@@ -8,11 +8,14 @@ if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+
+import psycopg
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import CORS_ORIGINS
-from app.database import open_pool, close_pool
+from app.database import close_pool, open_pool, pg_error_to_http
 
 # routerlar
 from app.routers import (
@@ -26,6 +29,7 @@ from app.routers import (
     reviews,
     maintenance,
     reports,
+    users,
 )
 
 
@@ -53,6 +57,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# try/except unutulan yerde db hatası 500 olmasın, aynı çeviriden geçsin
+@app.exception_handler(psycopg.Error)
+async def db_error_handler(request: Request, exc: psycopg.Error):
+    http_exc = pg_error_to_http(exc)
+    return JSONResponse(status_code=http_exc.status_code, content={"detail": http_exc.detail})
+
+
 # routerları ekle
 app.include_router(auth.router,        prefix="/api/auth",           tags=["Auth"])
 app.include_router(fields.router,      prefix="/api/fields",                tags=["Sahalar"])
@@ -64,6 +75,7 @@ app.include_router(matches.router,     prefix="/api/matches",        tags=["Maç
 app.include_router(reviews.router,     prefix="/api/reviews",        tags=["Değerlendirmeler"])
 app.include_router(maintenance.router, prefix="/api/maintenance",    tags=["Bakım"])
 app.include_router(reports.router,     prefix="/api/reports",        tags=["Raporlar"])
+app.include_router(users.router,       prefix="/api/users",          tags=["Kullanıcılar"])
 
 
 @app.get("/", tags=["Sağlık"])

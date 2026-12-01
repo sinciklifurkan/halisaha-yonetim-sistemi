@@ -33,3 +33,7 @@ class PaymentOut(BaseModel):
     amount: Decimal
     payment_date: datetime
     status: PaymentStatus
+
+
+class PaymentMethodCreate(BaseModel):
+    method_name: str = Field(min_length=1, max_length=50)

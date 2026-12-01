@@ -18,7 +18,9 @@ backend/
 │   ├── schemas/           # Pydantic modelleri (istek/yanıt)
 │   ├── services/          # auth_service: login, kayıt (tek transaction)
 │   └── routers/           # auth, fields, reservations, payments, teams,
-│                          # leagues, matches, reviews, maintenance, reports
+│                          # leagues, matches, reviews, maintenance, reports, users
+├── tests/                 # otomatik API testleri (ayrı test veritabanında)
+├── docs/api_sozlesmesi.md # frontend için uç listesi ve JSON örnekleri
 ├── requirements.txt
 ├── .env.example           # Örnek ayar dosyası (.env'yi buradan kopyala)
 └── README.md
@@ -79,22 +81,34 @@ Demo hesaplar (seed verisi, **sadece geliştirme ortamı için**). Parola: `Hali
 | employee | employee@example.com |
 | customer | ali@example.com |
 
-## 5. Uç listesi (özet)
+## 5. Uç listesi ve yetkiler (özet)
 
-| Prefix | Önemli uçlar | Yetki |
+Yetki kısaltmaları: **herkes** = giriş gerekmez, **giriş** = token'ı olan herkes, **personel** = admin veya employee, **admin** = sadece admin.
+Tam liste, istek/yanıt örnekleriyle birlikte `docs/api_sozlesmesi.md` dosyasında.
+
+| Prefix | Uçlar | Yetki |
 |---|---|---|
-| `/api/auth` | `POST /login`, `POST /register`, `GET /me` | herkes / giriş yapmış |
-| `/api/fields` | listele, detay, `GET /available` (**get_available_fields**), `GET /timeslots`, `GET /types`, kampanyalar; ekle/güncelle/pasif yap | yazma: admin |
-| `/api/reservations` | `GET /price` (**calculate_reservation_price**), `POST` (**create_reservation**), liste, detay, `PATCH /{id}/status` | müşteri sadece kendi kayıtlarını görür; durum değiştirme: personel |
-| `/api/payments` | `GET /methods`, liste, `POST`, detay, `PATCH /{id}/status` | müşteri ödemesi her zaman `pending` olur; durum değiştirme: personel |
-| `/api/teams` | liste, `POST` (kaptan otomatik üye olur, tek transaction), detay, `PATCH`, üye ekleme/çıkarma | kaptan veya personel |
-| `/api/leagues` | liste, `POST`, detay, `GET /{id}/standings` (puan tablosu) | ekleme: personel |
-| `/api/matches` | liste, `POST`, detay, `PATCH /{id}/score` | yazma: personel |
-| `/api/reviews` | liste, `POST` | müşteri sadece kendi tamamlanmış rezervasyonunu değerlendirir |
-| `/api/maintenance` | liste, `POST`, `PATCH /{id}/status` | personel |
+| `/api/auth` | `POST /login`, `POST /register` / `GET /me` | herkes / giriş |
+| `/api/fields` | `GET` liste, detay, `/types`, `/timeslots`, `/campaigns`, `/available` (**get_available_fields**) | giriş |
+| `/api/fields` | `POST`, `PATCH /{id}`, `DELETE /{id}` (pasif yapar); `POST/DELETE /types`; `POST/DELETE /timeslots`; `POST/PATCH/DELETE /campaigns` | admin |
+| `/api/reservations` | `GET /price` (**calculate_reservation_price**), `POST` (**create_reservation**), liste, detay, `POST /{id}/cancel` | giriş (müşteri sadece kendi kayıtları) |
+| `/api/reservations` | `PATCH /{id}/status` | personel |
+| `/api/reservations` | `DELETE /{id}` (sadece `pending`) | admin |
+| `/api/payments` | `GET /methods`, liste, detay, `POST` (müşteri ödemesi hep `pending`) | giriş (müşteri sadece kendi kayıtları) |
+| `/api/payments` | `PATCH /{id}/status` | personel |
+| `/api/payments` | `POST/DELETE /methods`, `DELETE /{id}` (sadece `pending`/`failed`) | admin |
+| `/api/teams` | liste, detay, `POST`; `PATCH` ve üye ekle/çıkar | giriş; kaptan veya personel |
+| `/api/leagues` | liste, detay, `GET /{id}/standings` | giriş |
+| `/api/leagues` | `POST`, `PATCH /{id}`, `DELETE /{id}` | admin |
+| `/api/matches` | liste, detay | giriş |
+| `/api/matches` | `POST`, `PATCH /{id}/score`, `DELETE /{id}` (skor girilmemişse) | personel |
+| `/api/reviews` | liste / `POST` | giriş / müşteri |
+| `/api/maintenance` | liste, `POST`, `PATCH /{id}`, `PATCH /{id}/status` | personel |
 | `/api/reports` | `GET /daily-revenue?report_date=YYYY-MM-DD` (**calculate_daily_revenue**), `GET /field-occupancy`, `POST /employees` | admin |
+| `/api/users` | `GET /customers?search=`, `GET /customers/{id}` | personel |
+| `/api/users` | `GET/POST /employees`, `GET/PATCH/DELETE /employees/{id}` | admin |
 
-Projede istenen 4 SQL fonksiyonunun hepsi kullanılıyor (yukarıda **kalın** yazılanlar).
+Projede istenen 4 SQL fonksiyonunun hepsi kullanılıyor (yukarıda **kalın** yazılanlar). Hiçbir uç `password_hash` döndürmez.
 
 ## 6. Önemli tasarım kararları
 
@@ -102,6 +116,10 @@ Projede istenen 4 SQL fonksiyonunun hepsi kullanılıyor (yukarıda **kalın** y
 - **Takım + kaptan:** `teams` ve kaptanın `team_members` kaydı tek transaction'da ekleniyor. Bunun için `SET CONSTRAINTS fk_captain_membership DEFERRED` kullanılıyor.
 - **Hata çevirisi:** Trigger'dan gelen mesajlar (`RAISE EXCEPTION`) kullanıcıya **400** ile, unique ihlali **409**, foreign key ihlali **409**, CHECK ihlali **400** olarak, anlaşılır bir mesajla dönüyor.
 - **Saat alanları:** `time_slots` tablosunda son dilimin bitişi `24:00`. Python'un `time` tipi bunu taşıyamadığı için saatler API'de `"HH:MM"` metni olarak dönüyor.
+- **İptal akışı:** `POST /api/reservations/{id}/cancel` (veya `PATCH /status` ile `cancelled`) tek transaction'da sırayla: bağlı maçı siler → bekleyen ödemeleri `failed` yapar → tamamlanmış ödemeleri `refunded` yapar → rezervasyonu `cancelled` yapar. Trigger'lar bu sırayı istiyor, kurallar gevşetilmedi. Müşteri sadece ödemesi alınmamış kendi rezervasyonunu iptal edebilir; ödemesi alınmışsa iadeyi personel yapar.
+- **Kalan borç:** İptal edilmiş rezervasyonda `remaining_amount` her zaman `0` döner.
+- **Silme kuralları:** Geçmişi koruyan trigger'lar yerinde. Sadece `pending` rezervasyon ve `pending`/`failed` ödeme silinebilir. Kampanya, saha tipi, saat dilimi ve ödeme yöntemi sadece hiçbir kayıtta kullanılmamışsa silinir (FK yüzünden). Takımı veya maçı olan lig silinmez.
+- **Roller:** Kayıtta `role_id` sabit sayı değil, `roles` tablosundan `role_name` ile bulunuyor.
 - **Güvenlik:** Parolalar Argon2id ile hash'leniyor. Müşteri başka müşterinin rezervasyonunu ya da ödemesini görmeye/değiştirmeye çalışırsa **403** alıyor.
 
 ## 7. Elle test senaryoları (Swagger'da)
@@ -114,13 +132,30 @@ Projede istenen 4 SQL fonksiyonunun hepsi kullanılıyor (yukarıda **kalın** y
 6. `POST /api/teams` → kaptan otomatik üye olur, `member_count: 1`
 7. employee ile `GET /api/reports/daily-revenue` → **403**, admin ile → **200**
 
-## 8. Git'e gönderme
+## 8. Otomatik testler
+
+Testler ana veritabanına **dokunmaz**. Her çalıştırmada `halisaha_test_db` adında ayrı bir veritabanı silinip yeniden oluşturulur, SQL dosyaları (01–04) sırayla çalıştırılır. `.env`'deki kullanıcının veritabanı oluşturma yetkisi olmalı (postgres kullanıcısında var).
+
+SQL dosyaları repoda `database/` klasöründe değilse yolunu verin:
+
+```bat
+set HALISAHA_SQL_DIR=C:\Users\yavse\Documents\halisaha-yonetim-sistemi\database
+pytest tests -v
+```
+
+Test edilenler: başarılı/hatalı giriş, token'sız erişim, yetkisiz işlem (403), başka müşterinin rezervasyonu, 4 SQL fonksiyonu, CRUD işlemleri, çifte rezervasyon, fazla ödeme, iptal + iade + maç kaldırma, silme kuralları, müşteri arama ve çalışan yönetimi.
+
+## 9. Swagger doğrulama adımı
+
+`uvicorn app.main:app --reload` çalıştıktan sonra tarayıcıda `http://localhost:8000/docs` açılıyorsa ve `POST /api/auth/login`'den 200 yanıtı geliyorsa backend çalışıyor demektir.
+
+## 10. Git'e gönderme
 
 ```bat
 cd halisaha-yonetim-sistemi
 git status
 git add backend
-git commit -m "Backend: FastAPI uclari, JWT, Argon2id, SQL fonksiyonlari"
+git commit -m "Backend v2: eksik endpointler, testler, API sozlesmesi"
 git push origin yavuz-backend
 ```
 

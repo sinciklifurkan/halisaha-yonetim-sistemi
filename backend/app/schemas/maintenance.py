@@ -26,3 +26,11 @@ class MaintenanceOut(BaseModel):
     end_at: datetime
     description: str
     status: MaintenanceStatus
+
+
+class MaintenanceUpdate(BaseModel):
+    # hepsi opsiyonel, gelen alan güncellenir
+    description: str | None = Field(default=None, min_length=1)
+    start_at: datetime | None = None
+    end_at: datetime | None = None
+    status: MaintenanceStatus | None = None

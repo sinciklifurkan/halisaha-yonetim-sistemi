@@ -36,7 +36,7 @@ class ReservationOut(BaseModel):
     status: ReservationStatus
     total_amount: Decimal
     paid_amount: Decimal       # completed ödemeler
-    remaining_amount: Decimal  # kalan borç
+    remaining_amount: Decimal  # kalan borç, iptalde 0
     created_at: datetime
 
 

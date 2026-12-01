@@ -2,9 +2,9 @@
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.database import fetch_all, fetch_one, pg_error_to_http
+from app.database import execute, fetch_all, fetch_one, pg_error_to_http
 from app.dependencies import CurrentUser, get_current_user, require_admin
-from app.schemas.league import LeagueCreate, LeagueOut
+from app.schemas.league import LeagueCreate, LeagueOut, LeagueUpdate
 
 router = APIRouter()
 
@@ -40,6 +40,42 @@ async def get_league(league_id: int, _: CurrentUser = Depends(get_current_user))
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Lig bulunamadı.")
     return row
+
+
+@router.patch("/{league_id}", response_model=LeagueOut, summary="Lig Güncelle (admin)")
+async def update_league(league_id: int, body: LeagueUpdate, _: CurrentUser = Depends(require_admin)):
+    current = await fetch_one("SELECT start_date, end_date FROM leagues WHERE league_id = %s", (league_id,))
+    if current is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lig bulunamadı.")
+    updates = body.model_dump(exclude_none=True)
+    if not updates:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Güncellenecek alan belirtilmedi.")
+    start = updates.get("start_date", current["start_date"])
+    end = updates.get("end_date", current["end_date"])
+    if end < start:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitiş tarihi başlangıçtan önce olamaz.")
+    set_clause = ", ".join(f"{col} = %s" for col in updates)
+    # maçları tarih dışında bırakırsa trigger hata veriyor -> 400
+    try:
+        await execute(f"UPDATE leagues SET {set_clause} WHERE league_id = %s", (*updates.values(), league_id))
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
+    return await fetch_one(_LEAGUE_SQL + " WHERE l.league_id = %s", (league_id,))
+
+
+@router.delete("/{league_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Lig Sil (admin)")
+async def delete_league(league_id: int, _: CurrentUser = Depends(require_admin)):
+    # takımı ya da maçı olan lig silinmez
+    if await fetch_one("SELECT 1 FROM teams WHERE league_id = %s LIMIT 1", (league_id,)):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bu ligde kayıtlı takımlar var, önce takımları ligden çıkarın.")
+    if await fetch_one("SELECT 1 FROM matches WHERE league_id = %s LIMIT 1", (league_id,)):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bu lige bağlı maçlar var, silinemez.")
+    try:
+        deleted = await execute("DELETE FROM leagues WHERE league_id = %s", (league_id,))
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
+    if deleted == 0:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Lig bulunamadı.")
 
 
 @router.get("/{league_id}/standings", summary="Puan Tablosu")

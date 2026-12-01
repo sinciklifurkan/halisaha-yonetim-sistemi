@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.database import execute, fetch_all, fetch_one, pg_error_to_http
 from app.dependencies import CurrentUser, require_employee_or_admin
-from app.schemas.maintenance import MaintenanceCreate, MaintenanceOut, MaintenanceStatusUpdate
+from app.schemas.maintenance import MaintenanceCreate, MaintenanceOut, MaintenanceStatusUpdate, MaintenanceUpdate
 
 router = APIRouter()
 
@@ -54,6 +54,31 @@ async def update_status(
     try:
         await execute(
             "UPDATE maintenance_records SET status = %s WHERE maintenance_id = %s", (body.status, maintenance_id)
+        )
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
+    return await _get_or_404(maintenance_id)
+
+
+@router.patch("/{maintenance_id}", response_model=MaintenanceOut, summary="Bakım Kaydı Güncelle")
+async def update_maintenance(
+    maintenance_id: int, body: MaintenanceUpdate, _: CurrentUser = Depends(require_employee_or_admin)
+):
+    current = await _get_or_404(maintenance_id)
+    updates = body.model_dump(exclude_none=True)
+    if not updates:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "En az bir alan gerekli.")
+    # tek tarafı gelirse eski değerle karşılaştır
+    start = updates.get("start_at", current["start_at"])
+    end = updates.get("end_at", current["end_at"])
+    if end <= start:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitiş zamanı başlangıçtan sonra olmalıdır.")
+    set_clause = ", ".join(f"{col} = %s" for col in updates)
+    # rezervasyonla çakışırsa trigger hata veriyor -> 400
+    try:
+        await execute(
+            f"UPDATE maintenance_records SET {set_clause} WHERE maintenance_id = %s",
+            (*updates.values(), maintenance_id),
         )
     except psycopg.Error as exc:
         raise pg_error_to_http(exc)

@@ -70,3 +70,21 @@ class CampaignCreate(BaseModel):
         if self.end_date < self.start_date:
             raise ValueError("end_date, start_date tarihinden önce olamaz.")
         return self
+
+
+class CampaignUpdate(BaseModel):
+    # gönderilen alan güncellenir
+    campaign_name: str | None = PField(default=None, min_length=1, max_length=100)
+    discount_rate: Decimal | None = PField(default=None, gt=0, le=100, max_digits=5, decimal_places=2)
+    start_date: date | None = None
+    end_date: date | None = None
+
+
+class FieldTypeCreate(BaseModel):
+    type_name: str = PField(min_length=1, max_length=50)
+
+
+class TimeSlotCreate(BaseModel):
+    # "HH:MM", bitiş 24:00 olabilir. 1 saat kuralını db kontrol ediyor
+    start_time: str = PField(pattern=r"^([01]\d|2[0-3]):00$")
+    end_time: str = PField(pattern=r"^([01]\d|2[0-4]):00$")

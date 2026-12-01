@@ -70,3 +70,15 @@ async def update_score(match_id: int, body: MatchScoreUpdate, _: CurrentUser = D
     except psycopg.Error as exc:
         raise pg_error_to_http(exc)
     return await _get_match_or_404(match_id)
+
+
+@router.delete("/{match_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Maç Sil (personel)")
+async def delete_match(match_id: int, _: CurrentUser = Depends(require_employee_or_admin)):
+    row = await _get_match_or_404(match_id)
+    # oynanmış maç puan tablosunu etkiliyor, silmiyoruz
+    if row["home_score"] is not None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Skoru girilmiş maç silinemez.")
+    try:
+        await execute("DELETE FROM matches WHERE match_id = %s", (match_id,))
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)

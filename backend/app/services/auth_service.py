@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 
 import psycopg
+from fastapi import HTTPException, status
 
 from app.config import ACCESS_TOKEN_EXPIRE_MINUTES
 from app.database import fetch_one, get_connection, pg_error_to_http
@@ -35,6 +36,15 @@ _USER_SELECT = """
 """
 
 
+async def get_role_id(conn, role_name: str) -> int:
+    # role_id'yi sabit yazmıyoruz, adından buluyoruz (id'ler db'ye göre değişebilir)
+    cur = await conn.execute("SELECT role_id FROM roles WHERE role_name = %s", (role_name,))
+    row = await cur.fetchone()
+    if row is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Geçersiz rol.")
+    return row["role_id"]
+
+
 # login
 async def login_user(email: str, password: str) -> Token | None:
     # email/parola yanlışsa None döner, router 401 atıyor
@@ -63,14 +73,15 @@ async def register_customer(body: RegisterRequest) -> UserOut:
     password_hash = hash_password(body.password)
     try:
         async with get_connection() as conn:
-            # önce users (role_id 3 = customer)
+            role_id = await get_role_id(conn, "customer")
+            # önce users
             cur = await conn.execute(
                 """
                 INSERT INTO users (role_id, first_name, last_name, email, password_hash)
-                VALUES (3, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s)
                 RETURNING user_id, created_at
                 """,
-                (body.first_name, body.last_name, body.email, password_hash),
+                (role_id, body.first_name, body.last_name, body.email, password_hash),
             )
             row = await cur.fetchone()
             user_id: int = row["user_id"]
@@ -97,11 +108,11 @@ async def register_customer(body: RegisterRequest) -> UserOut:
 
 # çalışan kaydı (admin)
 async def create_employee(body: EmployeeCreate) -> UserOut:
-    # users + employees tek transaction (admin=1, employee=2)
-    role_id = 1 if body.role == "admin" else 2
+    # users + employees tek transaction
     password_hash = hash_password(body.password)
     try:
         async with get_connection() as conn:
+            role_id = await get_role_id(conn, body.role)
             cur = await conn.execute(
                 """
                 INSERT INTO users (role_id, first_name, last_name, email, password_hash)

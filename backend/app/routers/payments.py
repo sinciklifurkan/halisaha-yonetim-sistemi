@@ -4,8 +4,14 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.database import execute, fetch_all, fetch_one, pg_error_to_http
-from app.dependencies import CurrentUser, get_current_user, require_employee_or_admin
-from app.schemas.payment import PaymentCreate, PaymentMethodOut, PaymentOut, PaymentStatusUpdate
+from app.dependencies import CurrentUser, get_current_user, require_admin, require_employee_or_admin
+from app.schemas.payment import (
+    PaymentCreate,
+    PaymentMethodCreate,
+    PaymentMethodOut,
+    PaymentOut,
+    PaymentStatusUpdate,
+)
 
 router = APIRouter()
 
@@ -28,6 +34,30 @@ async def _get_payment_or_404(payment_id: int) -> dict:
 @router.get("/methods", response_model=list[PaymentMethodOut], summary="Ödeme Yöntemleri")
 async def list_methods(_: CurrentUser = Depends(get_current_user)):
     return await fetch_all("SELECT payment_method_id, method_name FROM payment_methods ORDER BY payment_method_id")
+
+
+@router.post("/methods", response_model=PaymentMethodOut, status_code=status.HTTP_201_CREATED, summary="Ödeme Yöntemi Ekle (admin)")
+async def create_method(body: PaymentMethodCreate, _: CurrentUser = Depends(require_admin)):
+    try:
+        return await fetch_one(
+            "INSERT INTO payment_methods (method_name) VALUES (%s) RETURNING payment_method_id, method_name",
+            (body.method_name,),
+        )
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
+
+
+@router.delete("/methods/{payment_method_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Ödeme Yöntemi Sil (admin)")
+async def delete_method(payment_method_id: int, _: CurrentUser = Depends(require_admin)):
+    # kullanılmış yöntem silinirse eski ödemeler bozulur
+    if await fetch_one("SELECT 1 FROM payments WHERE payment_method_id = %s LIMIT 1", (payment_method_id,)):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bu ödeme yöntemi ödemelerde kullanılmış, silinemez.")
+    try:
+        deleted = await execute("DELETE FROM payment_methods WHERE payment_method_id = %s", (payment_method_id,))
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
+    if deleted == 0:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Ödeme yöntemi bulunamadı.")
 
 
 @router.get("", response_model=list[PaymentOut], summary="Ödeme Listesi")
@@ -95,3 +125,15 @@ async def update_payment_status(
     except psycopg.Error as exc:
         raise pg_error_to_http(exc)
     return await _get_payment_or_404(payment_id)
+
+
+@router.delete("/{payment_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Bekleyen/Başarısız Ödemeyi Sil (admin)")
+async def delete_payment(payment_id: int, _: CurrentUser = Depends(require_admin)):
+    row = await _get_payment_or_404(payment_id)
+    # completed/refunded silinmez, trigger da engelliyor ama önceden düzgün mesaj verelim
+    if row["status"] not in ("pending", "failed"):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Tahsil edilmiş veya iade edilmiş ödeme silinemez.")
+    try:
+        await execute("DELETE FROM payments WHERE payment_id = %s", (payment_id,))
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)

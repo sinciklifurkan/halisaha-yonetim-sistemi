@@ -4,8 +4,8 @@ from datetime import date
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.database import execute, fetch_all, fetch_one, pg_error_to_http
-from app.dependencies import CurrentUser, get_current_user, require_employee_or_admin
+from app.database import fetch_all, fetch_one, get_connection, pg_error_to_http
+from app.dependencies import CurrentUser, get_current_user, require_admin, require_employee_or_admin
 from app.schemas.reservation import (
     PriceResponse,
     ReservationCreate,
@@ -32,7 +32,10 @@ _RES_DETAIL_SQL = """
         r.status,
         r.total_amount,
         COALESCE(SUM(p.amount) FILTER (WHERE p.status = 'completed'), 0) AS paid_amount,
-        r.total_amount - COALESCE(SUM(p.amount) FILTER (WHERE p.status = 'completed'), 0) AS remaining_amount,
+        -- iptal edilen rezervasyonda borç kalmaz
+        CASE WHEN r.status = 'cancelled' THEN 0
+             ELSE r.total_amount - COALESCE(SUM(p.amount) FILTER (WHERE p.status = 'completed'), 0)
+        END AS remaining_amount,
         r.created_at
     FROM reservations r
     JOIN users u    ON u.user_id = r.customer_id
@@ -61,10 +64,14 @@ async def get_price(
     campaign_id: int | None = Query(None),
     _: CurrentUser = Depends(get_current_user),
 ):
-    row = await fetch_one(
-        "SELECT calculate_reservation_price(%s, %s, %s) AS price",
-        (field_id, reservation_date, campaign_id),
-    )
+    # saha yoksa ya da kampanya geçersizse fonksiyon RAISE ediyor -> 400
+    try:
+        row = await fetch_one(
+            "SELECT calculate_reservation_price(%s, %s, %s) AS price",
+            (field_id, reservation_date, campaign_id),
+        )
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
     return PriceResponse(
         field_id=field_id,
         reservation_date=reservation_date,
@@ -142,6 +149,65 @@ async def get_reservation(reservation_id: int, current_user: CurrentUser = Depen
     return row
 
 
+async def _cancel_reservation(reservation_id: int, current_user: CurrentUser) -> None:
+    # iptal sırası trigger'ın istediği gibi: maç -> ödemeler -> rezervasyon
+    # hepsi tek transaction, bir adım patlarsa hepsi geri alınır
+    try:
+        async with get_connection() as conn:
+            cur = await conn.execute(
+                "SELECT customer_id, status FROM reservations WHERE reservation_id = %s FOR UPDATE",
+                (reservation_id,),
+            )
+            res = await cur.fetchone()
+            if res is None:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "Rezervasyon bulunamadı.")
+            if current_user.is_customer and res["customer_id"] != current_user.user_id:
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "Bu rezervasyona erişim yetkiniz yok.")
+            if res["status"] == "cancelled":
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "Rezervasyon zaten iptal edilmiş.")
+            if res["status"] == "completed":
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "Tamamlanmış rezervasyon iptal edilemez.")
+
+            cur = await conn.execute(
+                "SELECT COUNT(*) AS n FROM payments WHERE reservation_id = %s AND status = 'completed'",
+                (reservation_id,),
+            )
+            paid_count = (await cur.fetchone())["n"]
+            # para iadesi personelin işi, müşteri tahsilatlı rezervasyonu kendisi iptal edemesin
+            if current_user.is_customer and paid_count > 0:
+                raise HTTPException(
+                    status.HTTP_400_BAD_REQUEST,
+                    "Ödemesi alınmış rezervasyonun iptali ve iadesi için tesis ile iletişime geçin.",
+                )
+
+            # 1) bağlı maç (skor girilmişse rezervasyon zaten completed olurdu)
+            await conn.execute("DELETE FROM matches WHERE reservation_id = %s", (reservation_id,))
+            # 2) bekleyen ödemeler failed
+            await conn.execute(
+                "UPDATE payments SET status = 'failed' WHERE reservation_id = %s AND status = 'pending'",
+                (reservation_id,),
+            )
+            # 3) tahsil edilenler refunded
+            await conn.execute(
+                "UPDATE payments SET status = 'refunded' WHERE reservation_id = %s AND status = 'completed'",
+                (reservation_id,),
+            )
+            # 4) en son rezervasyon
+            await conn.execute(
+                "UPDATE reservations SET status = 'cancelled' WHERE reservation_id = %s",
+                (reservation_id,),
+            )
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
+
+
+# iptal
+@router.post("/{reservation_id}/cancel", response_model=ReservationOut, summary="Rezervasyon İptal")
+async def cancel_reservation(reservation_id: int, current_user: CurrentUser = Depends(get_current_user)):
+    await _cancel_reservation(reservation_id, current_user)
+    return await _get_res_or_404(reservation_id)
+
+
 # durum güncelle
 @router.patch(
     "/{reservation_id}/status",
@@ -151,14 +217,55 @@ async def get_reservation(reservation_id: int, current_user: CurrentUser = Depen
 async def update_reservation_status(
     reservation_id: int,
     body: ReservationStatusUpdate,
-    _: CurrentUser = Depends(require_employee_or_admin),
+    current_user: CurrentUser = Depends(require_employee_or_admin),
 ):
     await _get_res_or_404(reservation_id)
+    if body.status == "cancelled":
+        # iptal ayrı akıştan geçsin, yoksa trigger engelliyor
+        await _cancel_reservation(reservation_id, current_user)
+        return await _get_res_or_404(reservation_id)
     try:
-        await execute(
-            "UPDATE reservations SET status = %s WHERE reservation_id = %s",
-            (body.status, reservation_id),
-        )
+        async with get_connection() as conn:
+            await conn.execute(
+                "UPDATE reservations SET status = %s WHERE reservation_id = %s",
+                (body.status, reservation_id),
+            )
     except psycopg.Error as exc:
         raise pg_error_to_http(exc)
     return await _get_res_or_404(reservation_id)
+
+
+# sil - sadece pending (trigger da bunu zorluyor)
+@router.delete("/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Bekleyen Rezervasyonu Sil (admin)")
+async def delete_reservation(reservation_id: int, _: CurrentUser = Depends(require_admin)):
+    try:
+        async with get_connection() as conn:
+            cur = await conn.execute(
+                "SELECT status FROM reservations WHERE reservation_id = %s FOR UPDATE", (reservation_id,)
+            )
+            res = await cur.fetchone()
+            if res is None:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "Rezervasyon bulunamadı.")
+            if res["status"] != "pending":
+                raise HTTPException(
+                    status.HTTP_400_BAD_REQUEST,
+                    "Yalnızca bekleyen rezervasyon silinebilir. Diğerleri için iptal kullanın.",
+                )
+            cur = await conn.execute(
+                "SELECT 1 FROM payments WHERE reservation_id = %s AND status IN ('completed', 'refunded') LIMIT 1",
+                (reservation_id,),
+            )
+            if await cur.fetchone():
+                raise HTTPException(
+                    status.HTTP_400_BAD_REQUEST,
+                    "Tahsil edilmiş ödemesi olan rezervasyon silinemez, iptal edin.",
+                )
+            # bekleyen/başarısız ödemeler ve skorsuz maç önce gidiyor (FK)
+            await conn.execute(
+                "DELETE FROM payments WHERE reservation_id = %s AND status IN ('pending', 'failed')",
+                (reservation_id,),
+            )
+            await conn.execute("DELETE FROM matches WHERE reservation_id = %s", (reservation_id,))
+            await conn.execute("DELETE FROM reservations WHERE reservation_id = %s", (reservation_id,))
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)

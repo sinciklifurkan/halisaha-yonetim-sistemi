@@ -1,9 +1,10 @@
 # raporlar, sadece admin
 from datetime import date
 
+import psycopg
 from fastapi import APIRouter, Depends, Query, status
 
-from app.database import fetch_all, fetch_one
+from app.database import fetch_all, fetch_one, pg_error_to_http
 from app.dependencies import CurrentUser, require_admin
 from app.schemas.auth import EmployeeCreate, UserOut
 from app.services.auth_service import create_employee
@@ -17,7 +18,10 @@ async def daily_revenue(
     _: CurrentUser = Depends(require_admin),
 ):
     # calculate_daily_revenue() kullanıyor
-    row = await fetch_one("SELECT calculate_daily_revenue(%s) AS revenue", (report_date,))
+    try:
+        row = await fetch_one("SELECT calculate_daily_revenue(%s) AS revenue", (report_date,))
+    except psycopg.Error as exc:
+        raise pg_error_to_http(exc)
     return {"report_date": report_date, "revenue": row["revenue"]}
 
 
