@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenField | Rezervasyonlar</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span>GF</span>
+                <h2>GREENFIELD</h2>
+            </div>
+
+            <nav>
+                <a href="dashboard.html">Genel Bakış</a>
+                <a href="reservations.html" class="active">Rezervasyonlar</a>
+                <a href="#">Sahalar</a>
+                <a href="#">Müşteriler</a>
+                <a href="#">Ödemeler</a>
+                <a href="#">Takım Yönetimi</a>
+                <a href="#">Bakım İşlemleri</a>
+                <a href="#">Ayarlar</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="index.html">Çıkış Yap</a>
+            </div>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+                <div>
+                    <p>GREENFIELD YÖNETİM</p>
+                    <h1>Rezervasyonlar</h1>
+                </div>
+
+                <div class="admin-info">
+                    İşletme Yöneticisi
+                </div>
+            </header>
+
+            <section class="welcome-card">
+                <h2>Rezervasyon Yönetimi</h2>
+                <p>Saha rezervasyonlarını buradan takip edebilir ve yönetebilirsin.</p>
+            </section>
+
+            <section class="stats-container">
+
+                <div class="stat-card">
+                    <p>Bugünkü Rezervasyon</p>
+                    <h2>12</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Onaylanan</p>
+                    <h2>9</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Bekleyen</p>
+                    <h2>2</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>İptal Edilen</p>
+                    <h2>1</h2>
+                </div>
+
+            </section>
+
+            <section class="reservations-section">
+
+                <div class="reservation-heading">
+                    <div>
+                        <h2>Rezervasyon Listesi</h2>
+                        <p>Tüm saha rezervasyonlarını görüntüle.</p>
+                    </div>
+
+                    <button type="button">+ Yeni Rezervasyon</button>
+                </div>
+
+                <div class="reservation-filters">
+                    <input type="date" id="reservation-date">
+
+                    <select id="reservation-status">
+                        <option value="">Tüm Durumlar</option>
+                        <option value="Onaylandı">Onaylandı</option>
+                        <option value="Bekliyor">Bekliyor</option>
+                        <option value="Tamamlandı">Tamamlandı</option>
+                        <option value="İptal Edildi">İptal Edildi</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="reservation-table">
+                        <thead>
+                            <tr>
+                                <th>Müşteri</th>
+                                <th>Saha</th>
+                                <th>Tarih</th>
+                                <th>Saat</th>
+                                <th>Ücret</th>
+                                <th>Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                          
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+<script src="js/reservations.js"></script>
+</body>
+</html>

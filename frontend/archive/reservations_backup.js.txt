@@ -1,0 +1,411 @@
+
+const newReservationButton = document.querySelector(
+    ".reservation-heading button"
+);
+
+const reservationTable = document.querySelector(
+    ".reservation-table tbody"
+);
+
+const dateFilter = document.querySelector("#reservation-date");
+const statusFilter = document.querySelector("#reservation-status");
+
+// Kayıtlı rezervasyonları al
+let savedReservations = JSON.parse(
+    localStorage.getItem("greenfieldReservations") || "[]"
+);
+
+// Tarih biçimini düzenle
+function formatDate(date) {
+    return date.split("-").reverse().join(".");
+}
+
+// Tabloya rezervasyon ekle
+function addReservationToTable(reservation) {
+    // HTML'de önceden bulunan rezervasyonların Detay butonları
+const existingRows = reservationTable.querySelectorAll("tr");
+
+existingRows.forEach(function (row) {
+    const detailCell = row.cells[6];
+
+    if (!detailCell || detailCell.textContent.trim() !== "Detay") {
+        return;
+    }
+
+    const detailButton = document.createElement("button");
+    detailButton.type = "button";
+    detailButton.textContent = "Detay";
+
+    detailButton.addEventListener("click", function () {
+    
+function showReservationDetails(reservation) {
+    const detailInfo = document.querySelector("#detail-info");
+
+    detailInfo.innerHTML = `
+        <div class="detail-info-card">
+            <strong>Müşteri</strong>
+            <span>${reservation.customer}</span>
+        </div>
+        <div class="detail-info-card">
+            <strong>Saha</strong>
+            <span>${reservation.field}</span>
+        </div>
+        <div class="detail-info-card">
+            <strong>Tarih</strong>
+            <span>${formatDate(reservation.date)}</span>
+        </div>
+        <div class="detail-info-card">
+            <strong>Saat</strong>
+            <span>${reservation.time}</span>
+        </div>
+        <div class="detail-info-card">
+            <strong>Ücret</strong>
+            <span>₺${Number(reservation.price).toLocaleString("tr-TR")}</span>
+        </div>
+        <div class="detail-info-card">
+            <strong>Durum</strong>
+            <span>${reservation.status}</span>
+        </div>
+    `;
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Rezervasyonu Düzenle";
+    editButton.className = "edit-reservation-button";
+
+    detailInfo.appendChild(editButton);
+
+    editButton.addEventListener("click", function () {
+        const dateValue = reservation.date.includes(".")
+            ? reservation.date.split(".").reverse().join("-")
+            : reservation.date;
+
+        detailInfo.innerHTML = `
+            <form id="edit-reservation-form">
+                <label>Müşteri Adı</label>
+                <input type="text" id="edit-customer"
+                    value="${reservation.customer}" required>
+
+                <label>Saha</label>
+                <select id="edit-field">
+                    <option value="Saha 1">Saha 1</option>
+                    <option value="Saha 2">Saha 2</option>
+                    <option value="Saha 3">Saha 3</option>
+                    <option value="Saha 4">Saha 4</option>
+                </select>
+
+                <label>Tarih</label>
+                <input type="date" id="edit-date"
+                    value="${dateValue}" required>
+
+                <label>Saat</label>
+                <input type="text" id="edit-time"
+                    value="${reservation.time}" required>
+
+                <label>Ücret (₺)</label>
+                <input type="number" id="edit-price"
+                    value="${Number(reservation.price)}" min="1" required>
+
+                <button type="submit">Değişiklikleri Kaydet</button>
+                <button type="button" id="cancel-edit">Vazgeç</button>
+            </form>
+        `;
+
+        detailInfo.querySelector("#edit-field").value = reservation.field;
+
+        detailInfo.querySelector("#cancel-edit")
+            .addEventListener("click", function () {
+                showReservationDetails(reservation);
+            });
+
+        detailInfo.querySelector("#edit-reservation-form")
+            .addEventListener("submit", function (event) {
+                event.preventDefault();
+
+                reservation.customer =
+                    detailInfo.querySelector("#edit-customer").value.trim();
+
+                reservation.field =
+                    detailInfo.querySelector("#edit-field").value;
+
+                reservation.date =
+                    detailInfo.querySelector("#edit-date").value;
+
+                reservation.time =
+                    detailInfo.querySelector("#edit-time").value;
+
+                reservation.price =
+                    Number(detailInfo.querySelector("#edit-price").value);
+
+                localStorage.setItem(
+                    "greenfieldReservations",
+                    JSON.stringify(savedReservations)
+                );
+
+                location.reload();
+            });
+    });
+
+    detailModal.classList.add("active");
+}
+
+
+    detailCell.textContent = "";
+    detailCell.appendChild(detailButton);
+});
+    const row = document.createElement("tr");
+
+    const values = [
+        reservation.customer,
+        reservation.field,
+        formatDate(reservation.date),
+        reservation.time,
+        "₺" + Number(reservation.price).toLocaleString("tr-TR"),
+        reservation.status
+    ];
+
+    values.forEach(function (value) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+    });
+
+    const detailCell = document.createElement("td");
+    const detailButton = document.createElement("button");
+
+    detailButton.textContent = "Detay";
+    detailButton.type = "button";
+
+    detailButton.addEventListener("click", function () {
+       showReservationDetails(reservation);
+    });
+
+    detailCell.appendChild(detailButton);
+    row.appendChild(detailCell);
+
+    reservationTable.appendChild(row);
+}
+// Modal penceresini oluştur
+const modal = document.createElement("div");
+modal.className = "reservation-modal";
+
+modal.innerHTML = `
+    <div class="reservation-modal-content">
+        <button type="button" class="close-modal">&times;</button>
+
+        <h2>Yeni Rezervasyon</h2>
+        <p>Rezervasyon bilgilerini doldur.</p>
+
+        <form id="new-reservation-form">
+
+            <label for="customer-name">Müşteri Adı</label>
+            <input type="text" id="customer-name"
+                placeholder="Müşteri adı" required>
+
+            <label for="field-name">Saha</label>
+            <select id="field-name" required>
+                <option value="">Saha seç</option>
+                <option value="Saha 1">Saha 1</option>
+                <option value="Saha 2">Saha 2</option>
+                <option value="Saha 3">Saha 3</option>
+                <option value="Saha 4">Saha 4</option>
+            </select>
+
+            <label for="new-date">Tarih</label>
+            <input type="date" id="new-date" required>
+
+            <label for="reservation-time">Saat</label>
+            <select id="reservation-time" required>
+                <option value="">Saat seç</option>
+                <option value="09:00 - 10:00">09:00 - 10:00</option>
+                <option value="10:00 - 11:00">10:00 - 11:00</option>
+                <option value="11:00 - 12:00">11:00 - 12:00</option>
+                <option value="12:00 - 13:00">12:00 - 13:00</option>
+                <option value="13:00 - 14:00">13:00 - 14:00</option>
+                <option value="14:00 - 15:00">14:00 - 15:00</option>
+                <option value="15:00 - 16:00">15:00 - 16:00</option>
+                <option value="16:00 - 17:00">16:00 - 17:00</option>
+                <option value="17:00 - 18:00">17:00 - 18:00</option>
+                <option value="18:00 - 19:00">18:00 - 19:00</option>
+                <option value="19:00 - 20:00">19:00 - 20:00</option>
+                <option value="20:00 - 21:00">20:00 - 21:00</option>
+                <option value="21:00 - 22:00">21:00 - 22:00</option>
+            </select>
+
+            <label for="reservation-price">Ücret (₺)</label>
+            <input type="number" id="reservation-price"
+                placeholder="Örn. 2000" min="1" required>
+
+            <button type="submit">Rezervasyonu Kaydet</button>
+        </form>
+    </div>
+`;
+
+document.body.appendChild(modal);
+
+// Formu doğrudan modalın içinden seç
+const reservationForm = modal.querySelector("#new-reservation-form");
+
+// Modalı aç
+newReservationButton.addEventListener("click", function () {
+    modal.classList.add("active");
+});
+
+// Modalı kapat
+modal.querySelector(".close-modal").addEventListener("click", function () {
+    modal.classList.remove("active");
+});
+
+// Yeni rezervasyon kaydet
+reservationForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const reservation = {
+        customer: modal.querySelector("#customer-name").value.trim(),
+        field: modal.querySelector("#field-name").value,
+        date: modal.querySelector("#new-date").value,
+        time: modal.querySelector("#reservation-time").value,
+        price: Number(modal.querySelector("#reservation-price").value),
+        status: "Bekliyor"
+    };
+
+    savedReservations.push(reservation);
+
+    localStorage.setItem(
+        "greenfieldReservations",
+        JSON.stringify(savedReservations)
+    );
+
+    addReservationToTable(reservation);
+
+    reservationForm.reset();
+    modal.classList.remove("active");
+
+    filterReservations();
+
+    alert("Rezervasyon başarıyla kaydedildi!");
+});
+
+// Tarih ve durum filtreleme
+function filterReservations() {
+    const selectedDate = dateFilter.value;
+    const selectedStatus = statusFilter.value;
+
+    const rows = reservationTable.querySelectorAll("tr");
+
+    rows.forEach(function (row) {
+        const dateParts = row.cells[2].textContent.trim().split(".");
+        const rowDate = dateParts[2] + "-" + dateParts[1] + "-" + dateParts[0];
+        const rowStatus = row.cells[5].textContent.trim();
+
+        const matchesDate =
+            selectedDate === "" || rowDate === selectedDate;
+
+        const matchesStatus =
+            selectedStatus === "" || rowStatus === selectedStatus;
+
+        row.style.display =
+            matchesDate && matchesStatus ? "" : "none";
+    });
+}
+
+dateFilter.addEventListener("change", filterReservations);
+statusFilter.addEventListener("change", filterReservations);
+
+// Sayfa açıldığında kayıtlı rezervasyonları yükle
+savedReservations.forEach(function (reservation) {
+    addReservationToTable(reservation);
+});
+
+filterReservations();
+// Özel rezervasyon detay penceresi
+const detailModal = document.createElement("div");
+detailModal.className = "reservation-modal";
+
+detailModal.innerHTML = `
+    <div class="reservation-modal-content detail-modal-content">
+        <button type="button" class="close-modal">&times;</button>
+        <h2>Rezervasyon Detayı</h2>
+        <p>Rezervasyon bilgileri</p>
+        <div id="detail-info"></div>
+    </div>
+`;
+
+document.body.appendChild(detailModal);
+
+function showReservationDetails(reservation) {
+    document.querySelector("#detail-info").innerHTML = `
+        <div class="detail-info-card">
+            <strong>Müşteri</strong>
+            <span>${reservation.customer}</span>
+        </div>
+
+        <div class="detail-info-card">
+            <strong>Saha</strong>
+            <span>${reservation.field}</span>
+        </div>
+
+        <div class="detail-info-card">
+            <strong>Tarih</strong>
+            <span>${formatDate(reservation.date)}</span>
+        </div>
+
+        <div class="detail-info-card">
+            <strong>Saat</strong>
+            <span>${reservation.time}</span>
+        </div>
+
+        <div class="detail-info-card">
+            <strong>Ücret</strong>
+            <span>₺${Number(reservation.price).toLocaleString("tr-TR")}</span>
+        </div>
+
+        <div class="detail-info-card">
+            <strong>Durum</strong>
+            <span>${reservation.status}</span>
+        </div>
+    `;
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Rezervasyonu Düzenle";
+    editButton.className = "edit-reservation-button";
+
+ editButton.addEventListener("click", function () {
+    const customerInput = prompt("Müşteri adı:", reservation.customer);
+    if (customerInput === null) return;
+
+    const fieldInput = prompt("Saha:", reservation.field);
+    if (fieldInput === null) return;
+
+    const dateInput = prompt("Tarih (YYYY-AA-GG):", reservation.date);
+    if (dateInput === null) return;
+
+    const timeInput = prompt("Saat:", reservation.time);
+    if (timeInput === null) return;
+
+    const priceInput = prompt("Ücret:", reservation.price);
+    if (priceInput === null) return;
+
+    reservation.customer = customerInput.trim();
+    reservation.field = fieldInput;
+    reservation.date = dateInput;
+    reservation.time = timeInput;
+    reservation.price = Number(priceInput);
+
+    localStorage.setItem(
+        "greenfieldReservations",
+        JSON.stringify(savedReservations)
+    );
+
+    location.reload();
+});
+
+    document.querySelector("#detail-info").appendChild(editButton);
+
+    detailModal.classList.add("active");
+}
+
+detailModal.querySelector(".close-modal").addEventListener("click", function () {
+    detailModal.classList.remove("active");
+});
