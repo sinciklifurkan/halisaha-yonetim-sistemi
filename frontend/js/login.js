@@ -1,0 +1,1 @@
+$('form').onsubmit=async e=>{e.preventDefault();const b=$('form button');b.disabled=true;try{const r=await api('/auth/login','POST',{email:$('#email').value,password:$('#password').value});sessionStorage.setItem('gf_token',r.access_token);location.href='dashboard.html';}catch(e){message(e.message,true);}finally{b.disabled=false;}};
