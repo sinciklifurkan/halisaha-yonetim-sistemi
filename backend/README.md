@@ -1,4 +1,4 @@
-# Halı Saha Yönetim Sistemi – Backend (FastAPI)
+﻿# Halı Saha Yönetim Sistemi – Backend (FastAPI)
 
 BSM211 dönem projesinin backend kısmı. Kullanılanlar: **FastAPI + Psycopg 3 (async) + Pydantic**, parola için **Argon2id**, oturum için **JWT**.
 Proje *database-first* yazıldı: veritabanı şemasına dokunulmadı ve ORM kullanılmadı. Bütün SQL'ler parametreli (`%s`).
@@ -32,7 +32,7 @@ backend/
 
 ```bat
 cd halisaha-yonetim-sistemi
-git switch yavuz-backend
+git switch main
 cd backend
 
 python -m venv .venv
@@ -57,14 +57,14 @@ Sonra `.env` dosyasını VS Code'da açıp şu değerleri girin:
 ## 3. Çalıştırma
 
 ```bat
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --port 8000 --loop asyncio:SelectorEventLoop
 ```
 
 Ardından tarayıcıda:
 - **http://localhost:8000/docs** → Swagger arayüzü (tüm uçlar burada denenebilir)
 - **http://localhost:8000/health** → `{"durum":"ok"}` dönmeli
 
-> Windows'ta `--reload` ile psycopg'den "ProactorEventLoop" uyarısı ya da hatası alırsanız `app/main.py`'nin başındaki event-loop ayarı bunu çözmeli. Yine de sorun sürerse `--reload` olmadan çalıştırın: `uvicorn app.main:app`
+> Windows'ta `--reload` ile psycopg'den "ProactorEventLoop" uyarısı ya da hatası alırsanız `app/main.py`'nin başındaki event-loop ayarı bunu çözmeli. Yine de sorun sürerse `--reload` olmadan çalıştırın: `python -m uvicorn app.main:app --port 8000 --loop asyncio:SelectorEventLoop`
 
 ## 4. Swagger'da giriş yapma (token)
 
@@ -147,7 +147,7 @@ Test edilenler: başarılı/hatalı giriş, token'sız erişim, yetkisiz işlem 
 
 ## 9. Swagger doğrulama adımı
 
-`uvicorn app.main:app --reload` çalıştıktan sonra tarayıcıda `http://localhost:8000/docs` açılıyorsa ve `POST /api/auth/login`'den 200 yanıtı geliyorsa backend çalışıyor demektir.
+`python -m uvicorn app.main:app --port 8000 --loop asyncio:SelectorEventLoop` çalıştıktan sonra tarayıcıda `http://localhost:8000/docs` açılıyorsa ve `POST /api/auth/login`'den 200 yanıtı geliyorsa backend çalışıyor demektir.
 
 ## 10. Git'e gönderme
 
@@ -156,7 +156,7 @@ cd halisaha-yonetim-sistemi
 git status
 git add backend
 git commit -m "Backend v2: eksik endpointler, testler, API sozlesmesi"
-git push origin yavuz-backend
+git push origin main
 ```
 
 `git status` çıktısında `.env` ya da `.venv` görünmemeli. Görünürse repo kökündeki `.gitignore` dosyasına şunları ekleyin:
@@ -166,3 +166,4 @@ git push origin yavuz-backend
 .venv/
 __pycache__/
 ```
+

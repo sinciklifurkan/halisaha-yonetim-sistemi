@@ -1,25 +1,21 @@
-# GreenField – Halı Saha Yönetim Arayüzü
+# GreenField — API entegrasyonu
 
-## İçerik
-- `index.html`: Yönetici giriş ekranı.
-- `dashboard.html`: Yönetim paneli taslağı.
-- `reservations.html`: Rezervasyon listeleme, filtreleme, ekleme, detay görüntüleme ve düzenleme.
-- `css/style.css`: Mevcut GreenField tasarım dosyası.
-- `js/login.js`: Giriş formu kontrolü.
-- `js/reservations.js`: Tarayıcı `localStorage` alanında çalışan rezervasyon işlemleri.
-- `archive/reservations_backup.js.txt`: Önceki bozuk yedek dosyanın yalnızca arşiv kopyası; sayfada kullanılmaz.
+Aleyna'nın orijinal yeşil CSS tasarımı ve giriş sayfası korunmuştur. Yönetim ve rezervasyon ekranları gerçek FastAPI JSON verilerine bağlanmıştır. Tarayıcıda rezervasyon saklayan localStorage ve örnek istatistikler kullanılmaz. JWT yalnızca oturum boyunca sessionStorage içinde tutulur.
 
-## Çalıştırma
-1. Bu klasörü VS Code ile aç.
-2. `index.html` dosyasını tarayıcıda aç veya VS Code Live Server ile çalıştır.
-3. Rezervasyon ekranına geçmek için yönetim panelinden **Rezervasyonlar** bağlantısını kullan.
+## Windows çalıştırma (test kopyası)
+Backend klasöründe etkin sanal ortam ve halisaha_test_db bağlantısı ile:
 
-## Önemli entegrasyon notu
-Bu teslimdeki giriş ve rezervasyon işlemleri gerçek API bağlantısı yapmaz. Giriş formu yalnızca alan kontrolü yapar. Rezervasyonlar tarayıcıdaki `localStorage` içinde saklanır; farklı cihazlar veya tarayıcılar arasında paylaşılmaz. Dashboard istatistikleri örnek veridir.
+    python -m uvicorn app.main:app --port 8000 --loop asyncio:SelectorEventLoop
 
-Gerçek backend entegrasyonu için Yavuz'un API adresleri ve istek/yanıt sözleşmesiyle bağlantı kurulmalıdır. Bu pakette backend, veritabanı veya API dosyaları değiştirilmemiştir.
+İkinci terminalde frontend klasöründe:
 
-## Teslim notları
-- Yalnızca mevcut üç HTML ekranı korunup iyileştirildi.
-- Henüz projede bulunmayan Sahalar, Müşteriler, Ödemeler, Takım Yönetimi, Bakım İşlemleri ve Ayarlar ekranları aktif bağlantı gibi gösterilmez.
-- `archive/reservations_backup.js.txt` çalıştırılabilir JavaScript değildir; eski yedek kaybolmasın diye arşivlenmiştir.
+    python -m http.server 5500 --bind 127.0.0.1
+
+Tarayıcı: http://127.0.0.1:5500/index.html
+
+API adresi js/api.js içinde. Port 5500 backend'in varsayılan CORS izinlerinde bulunur. Gerçek parolaları dosyalara gömmeyin. Örnek hesaplar SQL seed dosyasında bulunur. Ödeme işlemleri banka entegrasyonu değil, kayıt yönetimidir.
+
+## Kontroller
+Yönetici olarak giriş, müşteri arama, müsait saha, fiyat, rezervasyon ekleme, bekleyen rezervasyonu onaylama ve ayrı bir bekleyen rezervasyonu gerçek DELETE ile silme; günlük gelir; müşteri rolü ve yetki kısıtları. Sahaları silme işlemi pasifleştirmedir. API hataları ekranda gösterilir.
+
+Bu sürüm API sözleşmesi ve kaynak koda göre hazırlanmıştır. JS sözdizimi kontrolü yapılmıştır; gerçek Windows tarayıcı ve uçtan uca testleri henüz yapılmamıştır. Her API için ayrı arayüz testi tamamlanmış sayılmaz.
